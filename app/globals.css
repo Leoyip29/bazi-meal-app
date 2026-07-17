@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #211f1a;
+  --color-paper: #f7f4ec;
+  --color-jade: #315f4b;
+  --color-jade-soft: #dfe9e2;
+  --color-line: #ddd7ca;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
