@@ -6,6 +6,7 @@ import { calculateBazi } from "@/lib/bazi";
 import { createFallbackAdvice } from "@/lib/fallback";
 import { adviceSchema } from "@/lib/advice-schema";
 import { analyzeWithOllama } from "@/lib/ollama";
+import { analyzeWithCloudflare } from "@/lib/cloudflare-ai";
 import { SYSTEM_PROMPT } from "@/lib/prompts";
 import { assertAdviceIsCulturallySafe } from "@/lib/safety";
 
@@ -26,6 +27,25 @@ export async function POST(request: Request) {
     const input = requestSchema.parse(await request.json());
     const facts = calculateBazi(input);
     const provider = (process.env.LLM_PROVIDER || "ollama").toLowerCase();
+
+    if (provider === "cloudflare") {
+      try {
+        const advice = await analyzeWithCloudflare(facts, input);
+        return NextResponse.json({ facts, advice, source: "cloudflare", notice: null });
+      } catch (cloudflareError) {
+        const reason = cloudflareError instanceof Error
+          ? cloudflareError.message
+          : "無法連接 Cloudflare Workers AI。";
+        return NextResponse.json({
+          facts,
+          advice: createFallbackAdvice(facts),
+          source: "local-fallback",
+          notice: reason.includes("安全")
+            ? `AI 建議未通過安全文字檢查，已改用本地規則：${reason}`
+            : `Workers AI 暫時不可用，已改用本地規則：${reason}`,
+        });
+      }
+    }
 
     if (provider === "ollama") {
       try {

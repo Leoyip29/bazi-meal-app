@@ -119,6 +119,21 @@ docker compose up -d --build
 
 也可以從 GHCR 拉取 App image，但 Ollama 仍須在實際運行的主機上提供模型服務。
 
+### 免費 Cloudflare Workers 版本
+
+線上版本：<https://bazi-meal-app.leoyip29-bazi.workers.dev>
+
+Cloudflare 部署使用 Workers AI 的開源模型，而非容器內 Ollama。四柱仍由
+`lunar-javascript` 確定性計算，AI 只負責解讀及餐單文案；安全檢查與本地規則
+fallback 保持不變。
+
+```bash
+npm run cf-typegen
+npm run deploy
+```
+
+設定已包括 `AI` binding、`LLM_PROVIDER=cloudflare`，以及支援 JSON Mode 的模型。
+
 ## 計算限制
 
 目前排盤口徑為 UTC+8 民用時間及晚子時流派二。正式專業版應加入經緯度、真太陽時口徑及完整旺衰／喜用神分析；AI 不應自行補算命盤事實。

@@ -16,7 +16,7 @@ type Result = {
     meals: Array<{ category: string; name: string; ingredients: string; reason: string }>;
     caution: string;
   };
-  source: "ollama" | "openai" | "local-fallback";
+  source: "ollama" | "openai" | "cloudflare" | "local-fallback";
   notice: string | null;
 };
 
@@ -41,9 +41,14 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "未能完成分析。");
-      setResult(data);
+      const data: unknown = await response.json();
+      if (!response.ok) {
+        const message = typeof data === "object" && data !== null && "error" in data
+          ? String(data.error)
+          : "未能完成分析。";
+        throw new Error(message);
+      }
+      setResult(data as Result);
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : "未能完成分析。");
     } finally {
@@ -61,7 +66,7 @@ export default function Home() {
             <p className="text-sm text-black/55">先排命盤，再找今晚的餐食方向</p>
           </div>
         </div>
-        <span className="rounded-full bg-jade-soft px-3 py-1 text-xs font-medium text-jade">本地 AI 餐食顧問</span>
+        <span className="rounded-full bg-jade-soft px-3 py-1 text-xs font-medium text-jade">AI 餐食顧問</span>
       </header>
 
       {!result ? (
@@ -146,7 +151,13 @@ export default function Home() {
           <div className="grid gap-7 lg:grid-cols-[0.8fr_1.2fr]">
             <aside className="rounded-3xl bg-jade p-6 text-white sm:p-8">
               <p className="text-xs tracking-widest text-white/60 uppercase">
-                {result.source === "ollama" ? "Ollama local analysis" : result.source === "openai" ? "OpenAI analysis" : "Local rules preview"}
+                {result.source === "ollama"
+                  ? "Ollama local analysis"
+                  : result.source === "openai"
+                    ? "OpenAI analysis"
+                    : result.source === "cloudflare"
+                      ? "Cloudflare Workers AI"
+                      : "Local rules preview"}
               </p>
               <p className="mt-4 text-lg leading-8">{result.advice.summary}</p>
               <div className="mt-6 flex gap-2">
