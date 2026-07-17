@@ -31,7 +31,7 @@ export async function analyzeWithCloudflare(
         messages: [
           {
             role: "system",
-            content: `${SYSTEM_PROMPT}\n嚴禁使用滋補、養胃、活血、養顏、潤肺、健脾、改善體質等健康功效措辭；只可描述食材、烹調方法、味道及文化意象。`,
+            content: `${SYSTEM_PROMPT}\n\n安全輸出要求（必須遵守）：\n- 絕對不可使用任何健康、醫療或身體功效措辭，包括「滋補、補氣、養胃、活血、養顏、潤肺、健脾、改善體質、清熱、解毒、滋陰、潤燥」及其同義詞。\n- reason、summary、headline、caution 每一欄都只能描述食材、烹調方法、味道、口感或文化意象。\n- 不要暗示食物可以改善任何身體狀況。\n只可描述食材、烹調方法、味道及文化意象。`,
           },
           {
             role: "user",
@@ -54,7 +54,7 @@ export async function analyzeWithCloudflare(
           json_schema: adviceJsonSchema,
         },
         max_tokens: 900,
-        temperature: attempt === 0 ? 0.3 : 0.1,
+        temperature: 0,
       })) as WorkersAIResponse | string;
 
       const raw = typeof result === "string"

@@ -40,7 +40,9 @@ export async function POST(request: Request) {
           facts,
           advice: createFallbackAdvice(facts),
           source: "local-fallback",
-          notice: `Workers AI 暫時不可用，已改用本地規則：${reason}`,
+          notice: reason.includes("安全")
+            ? `AI 建議未通過安全文字檢查，已改用本地規則：${reason}`
+            : `Workers AI 暫時不可用，已改用本地規則：${reason}`,
         });
       }
     }
